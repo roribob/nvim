@@ -8,7 +8,9 @@ return {
       end
 
       map("n", "<leader>gp", gitsigns.preview_hunk, "Preview hunk")
-      map("n", "<leader>gb", gitsigns.blame_line, "Blame line")
+      -- Blame moved off `<leader>gb`, which is now branch changes (global map in
+      -- lua/config/keymaps.lua); `gB` matches the fugitive blame binding.
+      map("n", "<leader>gB", gitsigns.blame_line, "Blame line")
       map("n", "<leader>gs", gitsigns.stage_hunk, "Stage hunk")
       map("n", "<leader>gr", gitsigns.reset_hunk, "Reset hunk")
       map("n", "<leader>gd", gitsigns.diffthis, "Diff this")

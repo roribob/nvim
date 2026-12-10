@@ -61,6 +61,34 @@ end), { desc = "Prev Trouble item (or hover)" })
 -- On a Nordic layout `[` and `]` need AltGr. Remapping just the prefixes
 -- (`ö` -> `[`, `ä` -> `]`, with `remap = true`) puts the whole family on the
 -- home row without inventing new bindings.
+-- Repo-wide hunks into the quickfix list. Deliberately global rather than part of
+-- gitsigns' `on_attach` maps (lua/plugins/gitsigns.lua): `setqflist("all")` falls
+-- back to the repo at the cwd, so it must work from an unnamed or untracked buffer
+-- where gitsigns never attaches.
+map("n", "<leader>ga", function()
+  require("gitsigns").setqflist("all")
+end, { desc = "Hunks to qflist (repo)" })
+
+-- Everything this branch changed on top of its base: the merge base with the
+-- upstream branch, falling back to main/master for a branch with no upstream.
+local function branch_base()
+  for _, ref in ipairs({ "@{upstream}", "main", "master" }) do
+    local base = vim.fn.systemlist({ "git", "merge-base", "HEAD", ref })
+    if vim.v.shell_error == 0 and base[1] then
+      return base[1]
+    end
+  end
+end
+
+map("n", "<leader>gb", function()
+  local base = branch_base()
+  if not base then
+    vim.notify("Branch changes: no base branch found", vim.log.levels.WARN)
+    return
+  end
+  vim.cmd("Git diff " .. base .. "...HEAD")
+end, { desc = "Branch changes" })
+
 map("n", "<C-h>", "<C-w>h", { desc = "Move to left window" })
 map("n", "<C-j>", "<C-w>j", { desc = "Move to lower window" })
 map("n", "<C-k>", "<C-w>k", { desc = "Move to upper window" })
